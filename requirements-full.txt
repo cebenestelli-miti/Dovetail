@@ -1,0 +1,6 @@
+-r requirements-lite.txt
+faster-whisper
+sentence-transformers
+transformers
+open_clip_torch
+# Torch and torchvision installed by setup.ps1

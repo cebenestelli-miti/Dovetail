@@ -1,0 +1,58 @@
+[project]
+name = "default"
+footage = "footage"
+local_only = false
+
+[library]
+rename_clips = false
+name_parts = ["ai", "date", "time", "original"]
+
+[index]
+proxy_height = 480
+frames_per_second = 2
+gpu_decode = true
+workers = 3
+
+[whisper]
+model = "large-v3-turbo"
+language = "en"
+
+[clip]
+model = "ViT-L-14-quickgelu"
+pretrained = "dfn2b"
+
+[qwen]
+model = "qwen2.5vl:7b"
+host = "http://127.0.0.1:11434"
+max_frames = 12
+window_seconds = 60
+
+[qwen3]
+model = "qwen3-vl:8b"
+host = "http://127.0.0.1:11434"
+max_frames = 12
+window_seconds = 60
+
+[gemini]
+model = "gemini-3.6-flash"
+price_input_per_m = 0.75
+price_output_per_m = 3.75
+budget_usd = 5.0
+fps = 0.5
+media_resolution = "low"
+batch = true
+parallel = 4
+
+[test]
+sample_size = 30
+seed = 7
+
+[precheck]
+junk = true
+idle_trim = true
+idle_min_seconds = 10.0
+talking_head = true
+
+[display]
+currency = "AUD"
+fallback_rate = 1.45

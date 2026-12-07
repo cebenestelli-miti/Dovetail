@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dovetail · Library</title>
+
+<style>
+  :root { --bg:#F4F4F5; --card:#FFFFFF; --line:#E4E4E7; --line2:#D4D4D8; --ink:#18181B; --ink2:#3F3F46;
+          --mute:#52525B; --blue:#2563EB; --blueBg:#EFF4FF; --blueInk:#1D4ED8; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Inter, system-ui, "Segoe UI", sans-serif; }
+  a { color: var(--ink2); text-decoration: none; }
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 24px; }
+  aside { flex: 1 1 280px; max-width: 330px; display: flex; flex-direction: column; gap: 16px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .box.warn { border-color: #F59E0B; }
+  .cap { font-size: 12px; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .mute { color: var(--mute); font-size: 13px; }
+  button { font: inherit; font-size: 14px; padding: 10px 14px; min-height: 44px; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .chip { font-size: 13px; padding: 8px 12px; border-radius: 999px; }
+  .chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blueBg); color: var(--blueInk); }
+  .prog { height: 10px; border-radius: 5px; background: #E4E4E7; overflow: hidden; width: 100%; }
+  .prog > div { height: 100%; background: var(--blue); border-radius: 5px; transition: width .4s; }
+  .prog.ind > div { width: 30% !important; animation: slide 1.3s infinite ease-in-out; }
+  @keyframes slide { from { margin-left: -30%; } to { margin-left: 100%; } }
+  .progText { font-size: 13px; color: var(--ink2); }
+  details summary { cursor: pointer; font-size: 12px; color: var(--mute); }
+  .log { font: 12px/1.45 ui-monospace, Consolas, monospace; background: #18181B; color: #E4E4E7; border-radius: 8px; padding: 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid4 button { padding: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; font-size: 11px; color: var(--mute); }
+  .grid4 img { width: 100%; height: 90px; object-fit: contain; background: #E4E4E7; }
+  section.list { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  label.search { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); }
+  input[type=search] { font: inherit; font-size: 14px; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line2); border-radius: 8px; color: var(--ink); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  article img { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #D4D4D8; display: block; }
+  article .b { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  article .row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--mute); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+  .turnBtn { align-self: flex-start; min-height: 32px; padding: 4px 10px; font-size: 12px; color: var(--mute); }
+  .tags span { padding: 2px 8px; border-radius: 999px; background: #F4F4F5; color: var(--ink2); }
+  .tags span.bad { background: #FEE2E2; color: #B91C1C; }
+  #cards article { position: relative; }
+  .infoBtn { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%;
+    border: 0; background: rgba(24,24,27,.55); color: #fff; font: italic 600 15px Georgia, serif; cursor: pointer;
+    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+  .infoBtn:hover { background: rgba(24,24,27,.8); }
+  #infoDlg { width: min(460px, 94vw); border: 1px solid var(--line); border-radius: 14px; padding: 0; }
+  #infoDlg::backdrop { background: rgba(24,24,27,.35); }
+  #infoDlg img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #27272A; }
+  #infoDlg .ib { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+  #infoDlg dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 4px 0; font-size: 13px; }
+  #infoDlg dt { color: var(--mute); }
+  #infoDlg dd { margin: 0; word-break: break-word; }
+  #infoDlg .desc { font-size: 13px; color: var(--ink2); line-height: 1.45; }
+  #infoDlg .desc p { margin: 0 0 4px; }
+  #infoDlg .desc .tc { font: 12px ui-monospace, Consolas, monospace; color: var(--mute); }
+  #infoDlg .desc.clamp { max-height: calc(1.45em * 2); overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); }
+  #infoDlg .more { align-self: flex-start; padding: 0; min-height: 0; border: 0; background: none; color: var(--blue); font-size: 13px; text-decoration: underline; cursor: pointer; }
+  #infoDlg { max-height: 90vh; }
+  #infoDlg .ib { overflow-y: auto; max-height: calc(90vh - 260px); }
+  #infoDlg label.ed { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink2); margin-top: 6px; }
+  #infoDlg input, #infoDlg textarea { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line2); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  #infoDlg .edseg { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  #infoDlg .edseg .tc { font: 12px ui-monospace, Consolas, monospace; color: var(--mute); }
+  #infoDlg button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  #infoDlg .why { background: #FEE2E2; color: #B91C1C; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+  #infoDlg .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  #infoDlg button.danger { color: #B91C1C; border-color: #FCA5A5; }
+  @media (max-width: 700px) { main, nav { padding-left: 16px; padding-right: 16px; } }
+</style>
+<link rel="icon" type="image/png" href="/brand/dovetail.png">
+<link rel="stylesheet" href="/shell.css?v=2">
+</head>
+<body>
+<nav class="side" aria-label="Main">
+  <div class="brand" aria-label="Dovetail"><img src="/brand/dovetail.png" class="brand-icon" alt="" width="32" height="32" style="width:32px;height:32px;max-width:32px;max-height:32px;object-fit:contain;flex:none"><span>Dovetail</span></div>
+  <div class="tabs">
+    <a href="/projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Projects</span></a>
+    <a class="on" aria-current="page" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span class="lbl">Library</span></a>
+    <a href="/script"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">Script</span></a>
+    <a href="/edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="10" rx="1.5"/><path d="M3 18h18M7 21h4M13 21h4M7 16v5M13 16v5"/></svg><span class="lbl">Editor</span></a>
+  </div>
+  <div class="grow"></div>
+  <span class="meta" id="meta">…</span>
+  <button class="gear" id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></button>
+</nav>
+<main>
+  <aside>
+    <div class="box">
+      <div class="cap">Footage folder</div>
+      <div id="folder" style="word-break: break-all"></div>
+      <div class="mute" id="counts"></div>
+    </div>
+    <div class="box" id="procBox">
+      <strong>New footage</strong>
+      <div class="mute" id="procText"></div>
+      <button class="primary" id="procBtn">Process new footage</button>
+      <div class="mute">Indexes, then describes with Gemini (script as background). Runs the same as <code>ft run</code>.</div>
+    </div>
+    <div class="box" id="jobBox" hidden>
+      <strong id="jobTitle"></strong>
+      <div class="prog" id="jobBar" hidden><div></div></div>
+      <div class="progText" id="jobText" aria-live="polite"></div>
+      <details><summary>Details</summary><div class="log" id="jobLog"></div></details>
+    </div>
+    <div class="box warn" id="rotBox" hidden>
+      <strong id="rotTitle"></strong>
+      <div class="mute" id="rotWhy">The check couldn't tell which way up this clip is. Tap the picture that's the right way up.</div>
+      <button id="rotCancel" hidden>Cancel</button>
+      <div class="grid4" id="rotGrid"></div>
+    </div>
+  </aside>
+  <section class="list">
+    <div class="bar">
+      <label class="search">Search what was filmed or said
+        <input type="search" id="q" placeholder="e.g. flutes, end caps, drilling">
+      </label>
+      <button class="chip" aria-pressed="false" data-f="speech">Has speech</button>
+      <button class="chip" aria-pressed="false" data-f="tools">Tool sounds</button>
+      <button class="chip" aria-pressed="false" data-f="timelapse">Time-lapses</button>
+    </div>
+    <div class="mute" id="shown"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let clips = [], filters = new Set(), lastDone = 0;
+
+async function loadStatus() {
+  const s = await (await fetch("/api/status")).json();
+  $("meta").textContent = `${s.title || s.project} · Gemini spend ${s.spent} of ${s.budget}`;
+  $("folder").textContent = s.folder;
+  $("counts").textContent = `${s.clips} clips indexed · ${s.minutes} min`;
+  const todo = s.new + s.not_described;
+  $("procText").textContent = s.new ? `${s.new} new clip(s) in the folder` +
+      (s.not_described ? `, ${s.not_described} not described yet` : "")
+    : s.not_described ? `${s.not_described} clip(s) not described yet` : "Everything is processed.";
+  $("procBtn").disabled = !todo || s.job.running;
+  showJob(s.job);
+  if (!manualRot) {
+    const u = s.unsure[0];
+    $("rotBox").hidden = !u;
+    if (u && $("rotGrid").dataset.id !== u.id) showRot(u.id, u.file, false);
+  }
+  if (s.job.done_at && s.job.done_at !== lastDone) { lastDone = s.job.done_at; loadClips(); }
+  return s;
+}
+function progress(barId, textId, j) {
+  const p = j.progress, bar = $(barId), txt = $(textId);
+  if (!j.running || !p) { bar.hidden = true; txt.textContent = j.title && !j.running ? `${j.title}: finished` : ""; return; }
+  bar.hidden = false;
+  const known = p.total > 0;
+  bar.classList.toggle("ind", !known);
+  bar.firstElementChild.style.width = known ? `${Math.max(3, 100 * p.done / p.total)}%` : "30%";
+  txt.textContent = p.stage + (known ? ` · ${p.done} of ${p.total}` : "") + (p.left ? ` · about ${p.left.replace(/^0m/, "")} left` : "") ;
+}
+function showJob(j) {
+  $("jobBox").hidden = !j.title;
+  $("jobTitle").textContent = j.title;
+  progress("jobBar", "jobText", j);
+  const log = $("jobLog"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  log.textContent = j.lines.join("\n");
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+let manualRot = null;
+function showRot(id, file, manual) {
+  manualRot = manual ? id : null;
+  $("rotTitle").textContent = `Which way up? · ${file}`;
+  $("rotWhy").textContent = manual ? "Tap the picture that's the right way up. Turning it re-checks the clip; if its shape changes, press Process to describe it again (a few cents)."
+                                   : "The check couldn't tell which way up this clip is. Tap the picture that's the right way up.";
+  $("rotCancel").hidden = !manual;
+  $("rotGrid").dataset.id = id;
+  const v = Date.now();
+  $("rotGrid").innerHTML = [[0,"as it is"],[90,"↺ 90°"],[180,"180°"],[-90,"↻ 90°"]].map(([d,t]) =>
+    `<button data-deg="${d}" aria-label="${t}"><img src="/turn/${id}/${d}?v=${v}" alt=""><span style="padding:4px">${t}</span></button>`).join("");
+  $("rotBox").hidden = false;
+  if (manual) $("rotBox").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+$("rotCancel").onclick = () => { manualRot = null; $("rotBox").hidden = true; $("rotGrid").dataset.id = ""; loadStatus(); };
+async function loadClips() {
+  clips = (await (await fetch("/api/clips")).json()).clips;
+  render();
+}
+function render() {
+  const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = clips.filter(c => words.every(w => c.search.includes(w)) && [...filters].every(f => c[f]));
+  $("shown").textContent = `${shown.length} of ${clips.length} clips · in filming order`;
+  $("cards").innerHTML = shown.map(c => `
+    <article>
+      <img loading="lazy" src="/thumb/${c.id}?r=${c.rot}" alt="">
+      <button class="infoBtn" data-info="${c.id}" aria-label="Info for ${esc(c.file)}" title="Info">i</button>
+      <div class="b">
+        <strong>${esc(c.label)}</strong>
+        <div class="row"><span>${esc(c.file)}</span><span>${c.len}</span></div>
+        <div class="row"><span>Filmed ${esc(c.created)}</span></div>
+        <div class="tags">${c.speech ? "<span>speech</span>" : ""}${c.tools ? "<span>tool sounds</span>" : ""}${c.timelapse ? "<span>time-lapse</span>" : ""}${c.described ? "" : '<span class="bad">not described</span>'}</div>
+        <button class="turnBtn" data-id="${c.id}" data-file="${esc(c.file)}">Wrong way up?</button>
+      </div>
+    </article>`).join("");
+}
+$("q").oninput = render;
+$("cards").onclick = e => {
+  const b = e.target.closest(".turnBtn"); if (b) showRot(b.dataset.id, b.dataset.file, true);
+  const i = e.target.closest(".infoBtn"); if (i) showInfo(clips.find(c => c.id === i.dataset.info));
+};
+let infoClip = null, infoSegs = [];
+async function editInfo(c) {
+  if (c.described && !infoSegs.length) infoSegs = (await (await fetch(`/api/clip/${c.id}/details`)).json()).segments;
+  const stem = c.file.replace(/\.[^.]+$/, ""), ext = c.file.slice(stem.length);
+  const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  $("infoBody").innerHTML = `
+    <label class="ed">File name<span style="display:flex; align-items:center; gap:6px"><input id="edFile" value="${esc(stem)}"><span class="small">${esc(ext)}</span></span>
+      <span class="small">Renames the original video file in its folder.</span></label>
+    ${c.described ? `<label class="ed">What the clip is<input id="edName" value="${esc(c.label)}"></label>
+    <div class="small" style="margin-top:4px">What happens, step by step</div>
+    ${infoSegs.map((sg, i) => `<div class="edseg"><span class="tc">${mm(sg.start)}–${mm(sg.end)}</span>
+      <input data-a="${i}" value="${esc(sg.action)}" aria-label="Step at ${mm(sg.start)}">
+      <textarea data-d="${i}" rows="2" aria-label="Description at ${mm(sg.start)}">${esc(sg.description)}</textarea></div>`).join("")}` : ""}
+    <div class="small" id="infoMsg" aria-live="polite"></div>
+    <div class="acts"><button class="primary" id="edSave">Save</button><button id="edCancel">Cancel</button></div>`;
+  $("edCancel").onclick = () => showInfo(c);
+  $("edSave").onclick = async () => {
+    const body = {file: $("edFile").value};
+    if (c.described) {
+      body.name = $("edName").value;
+      body.segments = infoSegs.map((_, i) => ({action: document.querySelector(`[data-a="${i}"]`).value, description: document.querySelector(`[data-d="${i}"]`).value}));
+    }
+    const r = await fetch(`/api/clip/${c.id}/edit`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (!r.ok) { $("infoMsg").style.color = "#B91C1C"; $("infoMsg").textContent = (await r.json()).detail || "Couldn't save"; return; }
+    await loadClips();
+    showInfo(clips.find(x => x.id === c.id) || c);
+  };
+}
+function showInfo(c) {
+  infoClip = c;
+  $("infoBody").innerHTML = `
+    <strong>${esc(c.label)}</strong>
+    <div class="tags">${c.speech ? "<span>speech</span>" : ""}${c.tools ? "<span>tool sounds</span>" : ""}${c.timelapse ? "<span>time-lapse</span>" : ""}${c.described ? "" : '<span class="bad">not described</span>'}</div>
+    ${c.why ? `<div class="why">${esc(c.why)}</div>` : ""}
+    <div id="infoDesc"></div>
+    <dl>
+      <dt>File</dt><dd>${esc(c.file)}</dd>
+      ${c.original_file ? `<dt>Original name</dt><dd>${esc(c.original_file)}</dd>` : ""}
+      <dt>Length</dt><dd>${c.seconds < 60 ? c.seconds + " s" : c.len}</dd>
+      <dt>Filmed</dt><dd>${esc(c.created) || "unknown"}</dd>
+      ${c.camera ? `<dt>Camera</dt><dd>${esc(c.camera)}</dd>` : ""}
+      <dt>Folder</dt><dd>${esc(c.folder)}</dd>
+    </dl>
+    <div class="acts">
+      <button id="infoEdit">Edit</button>
+      <button id="infoReveal">Open file location</button>
+      <button id="infoTurn">Wrong way up?</button>
+      <button class="danger" id="infoRemove">Remove from project</button>
+    </div>
+    <div class="small" id="infoMsg" aria-live="polite"></div>`;
+  $("infoImg").src = `/thumb/${c.id}?r=${c.rot}`;
+  infoSegs = [];
+  if (c.described) fetch(`/api/clip/${c.id}/details`).then(r => r.json()).then(d => {
+    if (infoClip !== c || !d.segments.length) return;
+    infoSegs = d.segments;
+    const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    $("infoDesc").innerHTML = `<div class="desc clamp" id="descBox">${d.segments.map(sg =>
+      `<p><span class="tc">${mm(sg.start)}</span> <b>${esc(sg.action)}</b>${sg.description ? ". " + esc(sg.description) : ""}</p>`).join("")}</div>
+      <button class="linkbtn more" id="descMore" hidden>More</button>`;
+    const box = $("descBox"), more = $("descMore");
+    if (box.scrollHeight > box.clientHeight + 2) more.hidden = false;
+    more.onclick = () => { const open = box.classList.toggle("clamp"); more.textContent = open ? "More" : "Less"; };
+  });
+  $("infoReveal").onclick = () => fetch(`/api/clip/${c.id}/reveal`, {method: "POST"});
+  $("infoEdit").onclick = () => editInfo(c);
+  $("infoTurn").onclick = () => { $("infoDlg").close(); showRot(c.id, c.file, true); };
+  $("infoRemove").onclick = async () => {
+    if (!confirm(`Remove "${c.file}" from this project?\n\nIts proxy, stills, sound and description are deleted from the project. The original video file stays where it is, and Process won't add it back.`)) return;
+    const r = await fetch(`/api/clip/${c.id}/remove`, {method: "POST"});
+    if (!r.ok) { $("infoMsg").textContent = (await r.json()).detail || "Couldn't remove it"; return; }
+    $("infoDlg").close(); loadClips(); loadStatus();
+  };
+  $("infoDlg").showModal();
+}
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on); on ? filters.add(b.dataset.f) : filters.delete(b.dataset.f); render();
+});
+$("procBtn").onclick = async () => {
+  if (!confirm("Process new footage now? Describing uses Gemini (it shows the cost in the log; roughly A$0.01 a minute of footage).")) return;
+  const r = await fetch("/api/process", {method: "POST"});
+  if (!r.ok) alert((await r.json()).detail || "Couldn't start");
+  loadStatus();
+};
+$("rotGrid").onclick = async e => {
+  const b = e.target.closest("button"), id = $("rotGrid").dataset.id; if (!b || !id) return;
+  const manual = manualRot === id; manualRot = null;
+  $("rotBox").hidden = true; $("rotGrid").dataset.id = "";       // one answer per clip
+  const r = await fetch("/api/rotate", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({clip: id, by: +b.dataset.deg, manual})});
+  if (!r.ok) alert((await r.json()).detail || "Couldn't turn it");
+  loadStatus();
+};
+loadStatus(); loadClips();
+setInterval(loadStatus, 2500);
+</script>
+<script src="/shell.js?v=3"></script>
+<dialog id="infoDlg" aria-label="Clip info">
+  <img id="infoImg" alt="">
+  <div class="ib"><div id="infoBody"></div>
+    <div style="display:flex; justify-content:flex-end"><button id="infoClose">Close</button></div></div>
+</dialog>
+<script>document.getElementById("infoClose").onclick = () => document.getElementById("infoDlg").close();</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example
+projects/
+footage/
+config.toml

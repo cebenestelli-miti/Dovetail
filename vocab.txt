@@ -1,0 +1,87 @@
+# Words CLIP picks from when it names a clip. CLIP can only choose from this list,
+# so add the things you actually film. One per line. Lines starting with # are ignored.
+
+[actions]
+talking to the camera
+walking around a work site
+unloading materials from a ute
+unloading a car
+carrying materials
+measuring with a tape measure
+marking a line with a pencil
+cutting PVC pipe with a hacksaw
+cutting with a circular saw
+cutting metal with an angle grinder
+cutting timber with a saw
+drilling a hole with a power drill
+screwing with a cordless drill
+hammering
+sanding a surface
+grinding metal
+welding
+mixing concrete in a bucket
+mixing concrete in a wheelbarrow
+pouring concrete into a mould
+smoothing concrete with a trowel
+removing a mould from concrete
+digging a hole with a shovel
+levelling with a spirit level
+gluing pipe together
+taping or wrapping something
+painting with a brush
+spray painting
+assembling parts on a workbench
+tightening a bolt with a spanner
+wiring an electrical box
+stripping electrical cable
+installing a weather station
+mounting equipment on a pole
+installing a solar panel
+climbing a ladder
+using a laptop
+typing on a computer keyboard
+a screen recording of a software dashboard
+holding up a finished part to the camera
+cleaning up tools
+a time-lapse of a work site
+an empty scene with nothing happening
+
+[objects]
+person
+hands
+power drill
+circular saw
+angle grinder
+hacksaw
+hammer
+tape measure
+spirit level
+trowel
+shovel
+bucket
+wheelbarrow
+PVC pipe
+timber
+metal pipe
+concrete
+cement bag
+mould
+column
+workbench
+ladder
+ute
+car
+trailer
+shed
+garden
+laptop
+phone
+computer screen
+electrical cable
+electrical box
+solar panel
+weather station
+pole
+gloves
+safety glasses
+dog

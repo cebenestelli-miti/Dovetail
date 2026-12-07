@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dovetail · Script</title>
+<style>
+  :root { --bg:#F4F4F5; --card:#FFFFFF; --line:#E4E4E7; --line2:#D4D4D8; --ink:#18181B; --ink2:#3F3F46;
+          --mute:#52525B; --blue:#2563EB; --blueBg:#EFF4FF; --blueInk:#1D4ED8; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Inter, system-ui, "Segoe UI", sans-serif; }
+  a { color: var(--ink2); text-decoration: none; }
+  main { max-width: 1500px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .left { flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+  .right { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .mute { color: var(--mute); font-size: 13px; }
+  .small { font-size: 12px; color: var(--mute); }
+  button { font: inherit; font-size: 14px; padding: 10px 14px; min-height: 44px; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button.soft { border-color: var(--blue); background: var(--blueBg); color: var(--blueInk); }
+  button:disabled { opacity: .5; cursor: default; }
+  textarea { font: 12px/1.55 ui-monospace, Consolas, monospace; padding: 12px; border: 1px solid var(--line2); border-radius: 8px; resize: vertical; min-height: 420px; width: 100%; color: var(--ink); }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .yes { background: #DCFCE7; color: #166534; } .chosen { background: #DBEAFE; color: #1E40AF; }
+  .maybe { background: #FEF3C7; color: #92400E; } .film { background: #F4F4F5; color: #3F3F46; }
+  .graphic { background: #EDE9FE; color: #5B21B6; }
+  .chap { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); margin: 8px 0 -4px; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+            display: grid; grid-template-columns: 160px minmax(0, 1fr) 360px; gap: 8px 14px; align-items: center; }
+  .shot { position: relative; width: 160px; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: #27272A; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot .ph { position: absolute; inset: 0 0 22px 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #D4D4D8; font-size: 11px; line-height: 1.3; padding: 8px 36px 8px 10px; overflow: hidden; }
+  .shot .tag { position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; font-weight: 600; padding: 3px 6px; }
+  .tag.in { background: rgba(22,101,52,.88); color: #fff; } .tag.maybe { background: rgba(180,83,9,.92); color: #fff; }
+  .tag.hold { background: rgba(63,63,70,.92); color: #fff; } .tag.chosen { background: rgba(30,64,175,.9); color: #fff; }
+  .actions { display: grid; grid-template-columns: .8fr 1fr; gap: 8px; }
+  .actions > * { min-width: 0; }
+  .actions button { width: 100%; padding: 8px 6px; }
+  .under { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  details.chapter { display: flex; flex-direction: column; }
+  details.chapter > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 4px; }
+  details.chapter > summary::before { content: "▸"; color: var(--mute); width: 14px; display: inline-block; transition: transform .15s; }
+  details.chapter[open] > summary::before { transform: rotate(90deg); }
+  .chapname { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); }
+  .chaprows { display: flex; flex-direction: column; gap: 10px; }
+  .shot .play, .altstrip .pic .play { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .linkbtn { border: 0; background: none; min-height: 0; padding: 0; color: var(--blueInk); font-size: 12px; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 900px) { article { grid-template-columns: 120px minmax(0, 1fr); } .shot { width: 120px; } .actions, .under { grid-column: 1 / -1; } }
+  .thumbs { display: flex; gap: 6px; }
+  .thumbs img, .card { width: 128px; aspect-ratio: 16/9; border-radius: 6px; object-fit: cover; background: #D4D4D8; display: block; }
+  .card { background: #27272A; color: #E4E4E7; font-size: 11px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; }
+  .mid { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ctl label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--mute); }
+  .ctl label.tick { flex-direction: row; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+  select, input[type=text] { font: inherit; font-size: 13px; padding: 6px 8px; min-height: 36px; border: 1px solid var(--line2); border-radius: 6px; background: #fff; }
+  input.len { width: 64px; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  .prog { height: 10px; border-radius: 5px; background: #E4E4E7; overflow: hidden; width: 100%; }
+  .prog > div { height: 100%; background: var(--blue); border-radius: 5px; transition: width .4s; }
+  .prog.ind > div { width: 30% !important; animation: slide 1.3s infinite ease-in-out; }
+  @keyframes slide { from { margin-left: -30%; } to { margin-left: 100%; } }
+  .progText { font-size: 13px; color: var(--ink2); }
+  details summary { cursor: pointer; font-size: 12px; color: var(--mute); }
+  .log { font: 12px/1.45 ui-monospace, Consolas, monospace; background: #18181B; color: #E4E4E7; border-radius: 8px; padding: 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; width: 100%; }
+  #busy { color: var(--blueInk); font-size: 13px; }
+  body:not(.advanced) .adv { display: none !important; }
+  .step { display: flex; flex-direction: column; gap: 6px; }
+  article.sub { margin-left: 28px; position: relative; }
+  article.sub::before { content: ""; position: absolute; left: -16px; top: -8px; bottom: 50%; width: 12px; border-left: 2px solid var(--line2); border-bottom: 2px solid var(--line2); border-bottom-left-radius: 6px; }
+  article { position: relative; }
+  .c1foot { grid-column: 1; display: flex; align-items: center; gap: 10px; min-height: 0; }
+  .c1foot:empty { display: none; }
+  .stack { position: relative; height: 30px; padding: 0; border: 0; background: none; min-height: 30px; cursor: pointer; flex: none; }
+  .stack img { position: absolute; top: 1px; width: 48px; height: 27px; object-fit: cover; border-radius: 4px; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); background: #27272A; transition: transform .15s; }
+  .stack:hover img { transform: translateY(-2px); }
+  .altstrip { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 30; background: var(--card); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 10px; display: flex; gap: 10px; align-items: stretch; overflow-x: auto; animation: altopen .22s cubic-bezier(.2,.8,.2,1); }
+  @keyframes altopen { from { opacity: 0; transform: scale(.25); } to { opacity: 1; transform: none; } }
+  .altstrip .alt { flex: 0 0 140px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .altstrip .alt .pic { position: relative; width: 140px; aspect-ratio: 16/9; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #27272A; cursor: pointer; min-height: 0; }
+  .altstrip .alt .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .altstrip .alt .txt { color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .altstrip .alt button.use { min-height: 32px; padding: 4px 8px; font-size: 13px; }
+  .altstrip { padding-right: 46px; }
+  .altstrip .close { position: absolute; top: 8px; right: 8px; min-height: 30px; width: 30px; padding: 0; border-radius: 50%; }
+  .c1foot .small { white-space: nowrap; }
+  .shot.matchnow { background: var(--blue); }
+  .shot.matchnow:hover { filter: brightness(1.1); }
+  .shot .mn { position: absolute; inset: 0 0 22px 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 16px; }
+  .plus { flex: none; justify-self: start; width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; color: var(--blue); border-color: var(--line2); }
+  .plus:hover { background: #EFF6FF; border-color: var(--blue); }
+  .unlink { position: absolute; left: -29px; top: calc(50% - 22px); width: 22px; height: 22px; min-height: 22px; padding: 0;
+    border-radius: 50%; border: 0; background: #DC2626; color: #fff; font-size: 16px; font-weight: 700; line-height: 1;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; box-shadow: 0 0 0 3px var(--bg); }
+  .unlink:hover { background: #B91C1C; }
+  .addshot { margin-left: 28px; display: flex; gap: 8px; align-items: center; }
+  .addshot input { flex: 1 1 auto; font: inherit; font-size: 14px; padding: 8px 10px; min-height: 40px; border: 1px solid var(--line2); border-radius: 8px; }
+  .exportWrap { position: relative; }
+  .exportMenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: 340px; background: var(--card);
+    border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.16); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px; animation: altopen .16s ease-out; transform-origin: top right; }
+  .exportMenu input[type=text] { font: inherit; font-size: 14px; padding: 8px 10px; min-height: 38px; border: 1px solid var(--line2); border-radius: 8px; }
+  .exItem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; }
+  .exItem span { font-size: 12px; color: var(--mute); }
+  .exItem:hover { border-color: var(--blue); background: var(--blueBg); }
+  article.drop { outline: 3px dashed var(--blue); outline-offset: 2px; }
+  #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 92vw); background: var(--card); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.08); z-index: 20; display: flex; flex-direction: column; }
+  #drawer header { padding: 12px 16px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
+  #drawer .list { overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .clipcard { display: flex; gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: grab; text-align: left; font: inherit; min-height: 44px; width: 100%; }
+  .clipcard img { width: 96px; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; background: #D4D4D8; flex: none; }
+  .clipcard span { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--mute); }
+  .clipcard strong { font-size: 13px; color: var(--ink); }
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(720px, 94vw); max-height: 86vh; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog header { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+  dialog .moments { padding: 12px 18px; display: flex; flex-direction: column; gap: 8px; overflow: auto; max-height: 56vh; }
+  .moment { display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .moment[aria-pressed="true"] { border-color: var(--blue); background: var(--blueBg); }
+  .moment img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; background: #D4D4D8; flex: none; }
+  dialog footer { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  @media (max-width: 700px) { main, nav { padding-left: 16px; padding-right: 16px; } .left { position: static; } }
+</style>
+<link rel="icon" type="image/png" href="/brand/dovetail.png">
+<link rel="stylesheet" href="/shell.css?v=2">
+</head>
+<body>
+<nav class="side" aria-label="Main">
+  <div class="brand" aria-label="Dovetail"><img src="/brand/dovetail.png" class="brand-icon" alt="" width="32" height="32" style="width:32px;height:32px;max-width:32px;max-height:32px;object-fit:contain;flex:none"><span>Dovetail</span></div>
+  <div class="tabs">
+    <a href="/projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Projects</span></a>
+    <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span class="lbl">Library</span></a>
+    <a class="on" aria-current="page" href="/script"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">Script</span></a>
+    <a href="/edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="10" rx="1.5"/><path d="M3 18h18M7 21h4M13 21h4M7 16v5M13 16v5"/></svg><span class="lbl">Editor</span></a>
+  </div>
+  <div class="grow"></div>
+  <span class="meta" id="meta">…</span>
+  <button class="gear" id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></button>
+</nav>
+<main>
+  <section class="left">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+      <strong style="font-size:15px; margin-right:auto">Script</strong>
+      <button id="openBtn">Open file</button>
+      <div class="exportWrap">
+        <button id="aiBtn" aria-haspopup="true" aria-expanded="false">AI help ▾</button>
+        <div class="exportMenu" id="aiMenu" hidden role="menu" style="left:0; right:auto">
+          <div class="small">Copies text for Claude or any AI. Paste its reply into the box, then Match.</div>
+          <button class="exItem" data-ai="generate" role="menuitem"><strong>Curate original</strong><span>No script yet. The AI writes one from what you filmed.</span></button>
+          <button class="exItem" data-ai="edit" role="menuitem"><strong>Mashup</strong><span>Edit script to what you filmed.</span></button>
+          <button class="exItem" data-ai="pick" role="menuitem"><strong>BYO</strong><span>Your script stays exactly. The AI picks the footage.</span></button>
+        </div>
+      </div>
+      <input type="file" id="file" accept=".txt,.md" hidden>
+    </div>
+    <label class="small" for="text">Paste a whole script, or type one line for a quick montage. It's also Gemini's background when describing new footage.</label>
+    <textarea id="text" spellcheck="false"></textarea>
+    <div class="small">Tags pick the engine: none = shot · SOUND · TALK · MONTAGE (+ FAST) · TOOLCUTS · TIMELAPSE · GRAPHIC · PHOTO · OTHER · FILLER · NOTE · lengths like 30s · USE: clip @ m:ss-m:ss under a shot names its exact footage</div>
+    <button class="primary" id="matchBtn">Match footage</button>
+    <div class="prog" id="matchBar" hidden><div></div></div>
+    <div id="busy" class="progText" aria-live="polite"></div>
+  </section>
+
+  <section class="right">
+    <div style="display:flex; justify-content:flex-end; gap:8px; align-items:center">
+      <label class="small" style="display:flex; align-items:center; gap:6px; margin-right:auto"><input type="checkbox" id="advToggle"> Advanced (type, length, sound, Gemini's verdicts)</label>
+      <button id="clipsBtn">Clips</button>
+      <div class="exportWrap">
+        <button class="primary" id="exportBtn" aria-haspopup="true" aria-expanded="false" disabled>Export <span aria-hidden="true">▾</span></button>
+        <div class="exportMenu" id="makeBox" hidden role="menu">
+          <label class="small" style="display:flex; flex-direction:column; gap:4px">File name
+            <input type="text" id="name" value="script">
+          </label>
+          <button class="exItem" id="makeBtn" role="menuitem"><strong>Video</strong><span>MP4 rough cut, plus the timeline</span></button>
+          <button class="exItem" id="otioBtn" role="menuitem"><strong>Timeline</strong><span>.otio for Kdenlive or FilmCraft (quick, no rendering)</span></button>
+          <button class="linkbtn" id="folderBtn" style="align-self:flex-start">Open exports folder</button>
+          <div class="small" id="pickText"></div>
+          <div style="display:flex; flex-direction:column; gap:6px" id="makeProg" hidden>
+            <div class="prog" id="makeBar"><div></div></div>
+            <div class="progText" id="makeText" aria-live="polite"></div>
+            <details><summary>Details</summary><div class="log" id="jobLog"></div></details>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="box" id="summary"><strong>Cut list</strong><span class="mute">Press Match footage to see what each line uses.</span></div>
+    <div id="rows" style="display:flex; flex-direction:column; gap:10px"></div>
+  </section>
+</main>
+<aside id="drawer" hidden aria-label="Clips">
+  <header><strong style="margin-right:auto" id="drawerTitle">Clips</strong><button id="drawerClose" aria-label="Close clips">Close</button></header>
+  <div style="padding: 12px 16px 0"><input type="text" id="clipQ" placeholder="Search clips" style="width:100%; min-height:40px"></div>
+  <div class="small" style="padding: 6px 16px 0">Drag a clip onto a line, or tap one after pressing Choose clip on a line.</div>
+  <div class="list" id="clipList"></div>
+</aside>
+<dialog id="vid">
+  <header><strong id="vidTitle" style="margin-right:auto"></strong><button id="vidClose" aria-label="Close preview">Close</button></header>
+  <div style="padding: 12px 18px 18px; display:flex; flex-direction:column; gap:8px">
+    <div class="prog" id="vidBar" hidden><div></div></div>
+    <div class="progText" id="vidText"></div>
+    <video id="video" controls playsinline style="width:100%; max-height:60vh; background:#000; border-radius:8px" hidden></video>
+  </div>
+</dialog>
+<dialog id="pick">
+  <header><strong id="pickTitle" style="margin-right:auto"></strong><button id="pickClose" aria-label="Cancel">Cancel</button></header>
+  <div class="small" style="padding: 10px 18px 0">Choose the moment to use. These are Gemini's descriptions of the clip, with times.</div>
+  <div class="moments" id="moments"></div>
+  <footer><div id="pickConfirm" class="mute" style="flex:1 1 280px"></div><button class="primary" id="pickReplace" disabled>Replace</button></footer>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b || {})});
+const clock = s => s == null ? "" : `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+// ---- editing a line's tags from the controls (same rules as the script reader) ----
+const TAGS = ["SOUND", "TALK", "MONTAGE", "TIMELAPSE", "TOOLCUTS", "FAST", "GRAPHIC", "PHOTO", "OTHER"];
+const TYPES = {Shot: null, Talk: "TALK", Montage: "MONTAGE", "Tool cuts": "TOOLCUTS", "Time-lapse": "TIMELAPSE", Graphic: "GRAPHIC", Photo: "PHOTO", Other: "OTHER"};
+const LEN = /^(\d+(?:\.\d+)?)\s*s(?:ec(?:onds?)?)?$/i;
+function split(raw) {
+  const m = raw.match(/^\s*(\+\s*)?(\[\d{1,2}:\d{2}(?::\d{2})?\]\s*)?(\(\s*suggested\s*\)\s*)?(.*)$/i);
+  const rest = m[4], i = rest.indexOf(":");
+  let tags = [], len = "", body = rest;
+  if (i > 0) {
+    const words = rest.slice(0, i).replace(/,/g, " ").split(/\s+/).filter(Boolean);
+    if (words.length && words.every(w => TAGS.includes(w.toUpperCase()) || LEN.test(w))) {
+      words.forEach(w => LEN.test(w) ? len = w.match(LEN)[1] : tags.push(w.toUpperCase()));
+      body = rest.slice(i + 1).trim();
+    }
+  }
+  return {plus: m[1] ? "+ " : "", time: m[2] || "", sugg: m[3] || "", tags, len, body};
+}
+function join(p) {
+  const head = [...p.tags, ...(p.len ? [p.len + "s"] : [])].join(" ");
+  return p.plus + p.time + p.sugg + (head ? head + ": " : "") + p.body;
+}
+function typeOf(p) { return Object.keys(TYPES).find(k => TYPES[k] && p.tags.includes(TYPES[k])) || "Shot"; }
+function rewrite(raw, change) {
+  const lines = $("text").value.split("\n");
+  const i = lines.findIndex(l => l.trim() === raw.trim());
+  if (i < 0) return false;
+  const p = split(lines[i]);
+  if ("type" in change) {
+    p.tags = p.tags.filter(t => !Object.values(TYPES).includes(t));
+    if (TYPES[change.type]) p.tags.unshift(TYPES[change.type]);
+  }
+  if ("len" in change) p.len = change.len.replace(/s$/i, "").trim();
+  if ("fast" in change) {
+    p.tags = p.tags.filter(t => t !== "FAST");
+    if (change.fast) p.tags.push("FAST");
+  }
+  if ("sound" in change) {
+    p.tags = p.tags.filter(t => t !== "SOUND");
+    if (change.sound) p.tags.push("SOUND");
+  }
+  lines[i] = join(p);
+  $("text").value = lines.join("\n");
+  return lines[i];
+}
+
+function stale() {
+  post("/api/script", {text: $("text").value});       // kept even if you close before matching
+  $("busy").textContent = "Script changed: press Match footage when you're ready to update the cut list.";
+}
+function insertAfter(raw, line) {        // a new line in the script, right under another
+  const lines = $("text").value.split("\n");
+  const i = lines.findIndex(l => l.trim() === raw.trim());
+  if (i < 0) return false;
+  lines.splice(i + 1, 0, line);
+  $("text").value = lines.join("\n");
+  return true;
+}
+function progress(barId, textId, j) {
+  const p = j.progress, bar = $(barId), txt = $(textId);
+  if (!j.running || !p) { bar.hidden = true; txt.textContent = j.title && !j.running ? `${j.title}: finished` : ""; return; }
+  bar.hidden = false;
+  const known = p.total > 0;
+  bar.classList.toggle("ind", !known);
+  bar.firstElementChild.style.width = known ? `${Math.max(3, 100 * p.done / p.total)}%` : "30%";
+  txt.textContent = p.stage + (known ? ` · ${p.done} of ${p.total}` : "") + (p.left ? ` · about ${p.left.replace(/^0m/, "")} left` : "") ;
+}
+// ---- matching (runs in the background; the bar follows it) ----
+let plan = null, busy = false, pendingLine = null, matchedText = "";
+const draftRows = new Map();
+async function match() {
+  if (busy) return;
+  busy = true; $("matchBtn").disabled = true;
+  try {
+    const r = await post("/api/script/plan", {text: $("text").value});
+    if (!r.ok) { $("busy").textContent = (await r.json()).detail || "Couldn't match"; busy = false; $("matchBtn").disabled = false; return; }
+    followMatch();
+  } catch (e) { $("busy").textContent = "Couldn't reach the tool. Is its window still open?"; busy = false; $("matchBtn").disabled = false; }
+}
+function replaceRaw(text, raw, replacement, occurrence=0) {
+  const lines = text.split("\n");
+  const matches = lines.map((line,i) => line.trim() === raw.trim() ? i : -1).filter(i=>i>=0);
+  const i = matches[occurrence];
+  if (i == null) return null;
+  lines[i] = replacement;
+  return lines.join("\n");
+}
+async function updateLine(r) {
+  if (busy || !draftRows.has(r.n)) return;
+  const raw = draftRows.get(r.n);
+  const occurrence = plan.rows.filter(x => x.n < r.n && x.raw.trim() === r.raw.trim()).length;
+  const text = replaceRaw(matchedText, r.raw, raw, occurrence);
+  if (text == null) { $("busy").textContent = "Match footage before updating this line."; return; }
+  busy = true; pendingLine = {n:r.n, text};
+  $("matchBtn").disabled = true;
+  $("busy").textContent = `Updating line ${r.n} only…`;
+  try {
+    const res = await post("/api/script/update-line", {text,n:r.n,old_key:r.key});
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.detail || "Couldn't update line.");
+    }
+    followMatch();
+  } catch (e) {
+    pendingLine = null; busy = false; $("matchBtn").disabled = false;
+    draw(); $("busy").textContent = e.message || "Couldn't update line.";
+  }
+}
+async function followMatch() {
+  const j = await (await fetch("/api/job")).json();
+  if (j.running) { progress("matchBar", "busy", j); setTimeout(followMatch, 700); return; }
+  $("matchBar").hidden = true; busy = false; $("matchBtn").disabled = false;
+  if (j.result && j.result.kind === "plan") {
+    plan = j.result;
+    const updated = pendingLine;
+    if (updated) { matchedText = updated.text; draftRows.delete(updated.n); }
+    else { matchedText = $("text").value; draftRows.clear(); }
+    pendingLine = null; draw();
+    $("busy").textContent = updated ? `Line ${updated.n} updated · timeline saved` : "";
+    $("meta").textContent = $("meta").textContent.replace(/spend [^ ]+/, "spend " + plan.spent);
+  } else {
+    if (pendingLine) { pendingLine = null; draw(); }
+    $("busy").textContent = j.lines.slice(-1)[0] || "Matching stopped.";
+  }
+}
+const LABEL = {yes: "Gemini: yes", chosen: "Chosen by you", maybe: "Maybe · partly fits", film: "To film", graphic: "Graphic / photo"};
+const collapsed = new Set();      // chapters folded away (kept across re-matching)
+let firstDraw = true;             // on opening, every chapter starts folded
+function rowHtml(r) {
+    const p = split(draftRows.get(r.n) || r.raw), filler = r.tags && r.tags.includes("FILLER");
+    const img = r.thumb ? `<img loading="lazy" src="/thumb/${r.thumb.clip}?t=${r.thumb.t}" alt="">` :
+                `<div class="ph">${esc(r.shot)}</div>`;
+    const tag = r.status === "new" ? `<span class="tag hold">Not matched yet</span>` :
+                r.status === "removed" ? `<span class="tag hold">Removed in Editor</span>` :
+                r.status === "chosen" ? `<span class="tag chosen">${r.verdict === "picked in the script" ? `From the script${r.pieces > 1 ? ` · ${r.pieces} cuts` : ""}` : "Chosen by you"}</span>` :
+                r.status === "maybe" ? `<span class="tag maybe">Maybe${r.pieces > 1 ? ` · ${r.pieces} cuts` : ""}</span>` :
+                r.thumb ? `<span class="tag in">In the cut${r.pieces > 1 ? ` · ${r.pieces} cuts` : ""}</span>` :
+                `<span class="tag hold">Placeholder · ${r.status === "graphic" ? "graphic" : "to film"}</span>`;
+    const wrongTitle = r.status === "graphic" ? "This should be footage: search for it" :
+                       r.status === "film" ? "There should be footage for this: look further" :
+                       "Never use this footage for this line, and look further";
+    const used = r.status === "new" ? "Added · press Match footage when you're ready, or Choose clip" :
+                 r.thumb ? `${esc(r.used)}${r.matched ? " · " + esc(r.matched) : ""}` :
+                 r.status === "removed" ? "Removed from the timeline · restore in Editor" : r.status === "graphic" ? "Placeholder card until you add the file" : "Not found in the footage · on the pickup list";
+    const sub = r.step != null && r.step !== r.n;
+    const links = [r.status === "chosen" ? `<button class="linkbtn" data-act="undo" data-n="${r.n}">Undo my choice</button>` : "",
+                   r.wrong ? `<button class="linkbtn" data-act="clearwrong" data-n="${r.n}">Clear ${r.wrong} wrong (let this line use that footage again)</button>` : ""].join("");
+    return `<article data-n="${r.n}" class="${sub ? "sub" : ""}">
+      ${sub ? `<button class="unlink" data-act="remove" data-n="${r.n}" title="Remove this shot" aria-label="Remove shot: ${esc(r.shot)}">−</button>` : ""}
+      ${r.status === "new"
+        ? `<button class="shot matchnow" data-act="matchnow" data-n="${r.n}" aria-label="Match footage now" style="padding:0; border:0; cursor:pointer"><span class="mn">Match</span>${tag}</button>`
+        : `<button class="shot" data-act="preview" data-n="${r.n}" aria-label="Preview line ${r.n}" style="padding:0; border:0; cursor:pointer">${img}<span class="play" aria-hidden="true">▶</span>${tag}</button>`}
+      <div class="mid">
+        <div class="small">${r.status === "new" ? "New shot" : `${r.n} · ${clock(r.starts_at)}${r.at != null ? ` (script ${clock(r.at)})` : ""} · ${r.on_screen}s${r.suggested ? " · suggested" : ""}`}</div>
+        <strong>${esc(r.shot)}</strong>
+        ${r.vo ? `<div class="small">VO: ${esc(r.vo)}</div>` : ""}
+        <div class="small" style="color:var(--ink2)">${used}</div>
+        ${(r.notes || []).map(n => `<div class="small adv">· ${esc(n)}</div>`).join("")}
+      </div>
+      <div class="actions">
+        <button data-act="wrong" data-n="${r.n}" title="${wrongTitle}">Wrong</button>
+        <button data-act="pick" data-n="${r.n}" title="Put in a clip you choose">Choose clip…</button>
+      </div>
+      <div class="c1foot">
+        ${filler ? "" : `<button class="plus" data-act="addshot" data-n="${r.n}" title="Add a shot to this step, under this one" aria-label="Add a shot under line ${r.n}">+</button>`}
+        ${(r.alts || []).length ? `<button class="stack" data-act="alts" data-n="${r.n}" title="${r.alts.length} other possible clip${r.alts.length > 1 ? "s" : ""}" aria-label="Show ${r.alts.length} other possible clips" style="width:${48 + 9 * (r.alts.length - 1)}px">
+          ${r.alts.map((a, i) => `<img loading="lazy" src="/thumb/${a.clip}?t=${a.start}&w=160" alt="" style="left:${9 * i}px; z-index:${10 - i}">`).join("")}</button>
+          <span class="small">${r.alts.length} other${r.alts.length > 1 ? "s" : ""}</span>` : ""}
+      </div>
+      ${links ? `<div class="under">${links}</div>` : ""}
+      ${draftRows.has(r.n) ? `<div class="under"><span class="small" style="color:#92400E">Changes not applied</span><button class="primary" data-act="update-line" data-n="${r.n}" ${busy?"disabled":""}>Update timeline</button><button class="linkbtn" data-act="discard-line" data-n="${r.n}">Discard</button></div>` : ""}
+      <div class="under adv">
+        <span class="pill ${r.status}">${LABEL[r.status] || "Removed in Editor"}</span>
+        <label class="small" style="display:flex; align-items:center; gap:6px">Type<select data-n="${r.n}" data-k="type" ${filler ? "disabled" : ""}>${Object.keys(TYPES).map(t => `<option ${t === typeOf(p) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="small" style="display:flex; align-items:center; gap:6px">Length<input type="text" class="len" data-n="${r.n}" data-k="len" value="${esc(p.len ? p.len + "s" : "")}" placeholder="auto" ${filler ? "disabled" : ""}></label>
+        <label class="small" style="display:flex; align-items:center; gap:6px"><input type="checkbox" data-n="${r.n}" data-k="sound" ${p.tags.includes("SOUND") ? "checked" : ""} ${filler ? "disabled" : ""}> Keep sound</label>
+        ${typeOf(p) === "Montage" ? `<label class="small" style="display:flex; align-items:center; gap:6px"><input type="checkbox" data-n="${r.n}" data-k="fast" ${p.tags.includes("FAST") ? "checked" : ""}> Speed up</label>` : ""}
+      </div>
+    </article>`;
+}
+function draw() {
+  const c = plan.count;
+  $("summary").innerHTML = `<strong style="font-size:15px">Cut list</strong>
+    <span class="mute">${c.yes + c.chosen + c.maybe} with footage (${c.maybe} maybe) · ${c.film + c.graphic} placeholder${c.film + c.graphic === 1 ? "" : "s"}</span>
+    <span class="adv" style="display:contents"><span class="pill yes">${c.yes} Gemini: yes</span>${c.chosen ? `<span class="pill chosen">${c.chosen} chosen by you</span>` : ""}
+    <span class="pill maybe">${c.maybe} maybe</span><span class="pill film">${c.film} to film</span>
+    <span class="pill graphic">${c.graphic} graphics / photos</span></span>
+    <span class="mute" style="margin-left:auto">${clock(plan.total)} long</span>`;
+  const groups = [];
+  for (const r of plan.rows) {
+    if (!groups.length || groups[groups.length - 1].chap !== r.chapter) groups.push({chap: r.chapter, rows: []});
+    groups[groups.length - 1].rows.push(r);
+  }
+  if (firstDraw) { groups.forEach(g => g.chap && collapsed.add(g.chap)); firstDraw = false; }
+  let html = "";
+  for (const g of groups) {
+    const inCut = g.rows.filter(r => r.thumb).length, may = g.rows.filter(r => r.status === "maybe").length;
+    const steps = [];
+    for (const r of g.rows) {
+      const st = r.step ?? r.n;
+      if (!steps.length || steps[steps.length - 1].st !== st) steps.push({st, rows: []});
+      steps[steps.length - 1].rows.push(r);
+    }
+    const inner = steps.map(st => {
+      return `<div class="step">${st.rows.map(rowHtml).join("")}</div>`;
+    }).join("");
+    if (!g.chap) { html += inner; continue; }
+    html += `<details class="chapter" data-chap="${esc(g.chap)}" ${collapsed.has(g.chap) ? "" : "open"}>
+      <summary><span class="chapname">${esc(g.chap)}</span>
+        <span class="small">${g.rows.length} line${g.rows.length === 1 ? "" : "s"} · ${inCut} with footage${may ? ` (${may} maybe)` : ""} · ${g.rows.length - inCut} placeholder${g.rows.length - inCut === 1 ? "" : "s"}</span></summary>
+      <div class="chaprows">${inner}</div></details>`;
+  }
+  $("rows").innerHTML = html;
+  $("exportBtn").disabled = false;
+  $("pickText").textContent = `${c.film} shot(s) to film and ${c.graphic} graphic(s) or photo(s) to make. Placeholders hold their place in the cut.`;
+}
+const row = n => plan.rows.find(r => String(r.n) === String(n));
+$("rows").addEventListener("change", e => {
+  const el = e.target, r = el.dataset.n && row(el.dataset.n); if (!r) return;
+  const k = el.dataset.k;
+  if (!k) return;
+  if (busy) { draw(); return; }
+  const original = draftRows.get(r.n) || r.raw;
+  const newRaw = rewrite(original, {[k]: el.type === "checkbox" ? el.checked : el.value});
+  if (newRaw) {
+    if (newRaw.trim() !== r.raw.trim()) draftRows.set(r.n,newRaw.trim()); else draftRows.delete(r.n);
+    draw(); $("busy").textContent = "Changes pending. Press Update timeline on the line when ready.";
+  }
+});
+$("rows").addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList.contains("newshot")) e.target.parentElement.querySelector('[data-act="addok"]').click();
+  if (e.key === "Escape" && e.target.classList.contains("newshot")) draw();
+});
+$("rows").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const r = row(b.dataset.n);
+  const act = b.dataset.act;
+  if (act === "update-line") { updateLine(r); return; }
+  if (act === "discard-line") {
+    const draft = draftRows.get(r.n);
+    if (draft) {
+      const text = replaceRaw($("text").value,draft,r.raw);
+      if (text != null) $("text").value = text;
+      draftRows.delete(r.n); draw();
+    }
+    return;
+  }
+  if (act === "matchnow") { match(); return; }
+  if (act === "alts") { openAlts(r, b); return; }
+  if (act === "altplay") { const a = r.alts[+b.dataset.i]; previewClip(`Line ${r.n} · other clip`, a.clip, a.start, Math.min(a.end, a.start + Math.max(4, r.on_screen || 4)), `${a.file} @ ${clock(a.start)} · ${a.text}`); return; }
+  if (act === "altclose") { b.closest(".altstrip").remove(); return; }
+  if (act === "altuse") {
+    const a = r.alts[+b.dataset.i];
+    if (r.thumb && !confirm(`Use ${a.file} at ${clock(a.start)} for this line instead of what's there now?`)) return;
+    await post("/api/script/choose", {key: r.key, clip: a.clip, start: a.start});
+    match(); return;
+  }
+  if (act === "addshot") {
+    document.querySelectorAll("#rows .addshot").forEach(x => x.remove());
+    const box = document.createElement("div");
+    box.className = "addshot";
+    b.closest("article").after(box);
+    box.innerHTML = `<input type="text" class="newshot" placeholder="What we see, e.g. Cutting it in half" aria-label="New shot">
+      <button data-act="addok" data-n="${r.n}">Add</button><button class="linkbtn" data-act="addcancel" data-n="${r.n}">Cancel</button>`;
+    box.querySelector("input").focus();
+    return;
+  }
+  if (act === "addcancel") { draw(); return; }
+  if (act === "addok") {
+    const text = b.parentElement.querySelector("input").value.trim(); if (!text) return;
+    const line = "+ " + text.replace(/^\+\s*/, "");
+    if (!insertAfter(r.raw, line)) return;
+    // Shown straight away; it's matched when you press Match footage (or choose a clip).
+    const i = plan.rows.indexOf(r);
+    plan.rows.splice(i + 1, 0, {n: "new" + Date.now(), step: r.step ?? r.n, chapter: r.chapter, raw: line,
+      key: line.split(/\s+/).join(" "), shot: line.slice(2), status: "new", tags: [], spans: [], pieces: 0,
+      wrong: 0, vo: "", thumb: null});
+    draw(); stale();
+    return;
+  }
+  if (act === "remove") {
+    if (!confirm(`Remove this shot from the script?\n\n${r.raw}`)) return;
+    const lines = $("text").value.split("\n"), i = lines.findIndex(l => l.trim() === r.raw.trim());
+    if (i >= 0) {
+      lines.splice(i, 1); $("text").value = lines.join("\n");
+      plan.rows.splice(plan.rows.indexOf(r), 1); draw(); stale();
+    }
+    return;
+  }
+  if (act === "preview") { previewLine(r); return; }
+  if (act === "pick") { pickFor = r; openDrawer(); return; }
+  if (act === "wrong" && r.status === "graphic") { if (rewrite(r.raw, {type: "Shot"})) match(); return; }
+  await post("/api/script/choose",
+    act === "use" ? {key: r.key, clip: r.maybe.clip, start: r.maybe.start} :
+    act === "wrong" ? (r.spans.length ? {key: r.key, wrong: r.spans} :
+                       r.maybe ? {key: r.key, wrong: [r.maybe.span]} : {key: r.key, wider: true}) :
+    act === "clearwrong" ? {key: r.key, clear_wrong: true} : {key: r.key});
+  match();
+});
+
+// ---- putting in a clip by hand: drawer, drag and drop, moment picker ----
+let library = null, pickFor = null, pickClip = null, pickStart = null;
+async function openDrawer() {
+  $("drawer").hidden = false;
+  $("drawerTitle").textContent = pickFor ? `Choose a clip for line ${pickFor.n}` : "Clips";
+  if (!library) library = (await (await fetch("/api/clips")).json()).clips;
+  drawClips();
+}
+function drawClips() {
+  const words = $("clipQ").value.toLowerCase().split(/\s+/).filter(Boolean);
+  $("clipList").innerHTML = library.filter(c => words.every(w => c.search.includes(w))).map(c => `
+    <button class="clipcard" draggable="true" data-clip="${c.id}">
+      <img loading="lazy" src="/thumb/${c.id}" alt="">
+      <span><strong>${esc(c.label)}</strong>${esc(c.file)} · ${c.len}</span>
+    </button>`).join("");
+}
+$("clipsBtn").onclick = () => { pickFor = null; openDrawer(); };
+$("drawerClose").onclick = () => { $("drawer").hidden = true; pickFor = null; };
+$("clipQ").oninput = drawClips;
+$("clipList").addEventListener("dragstart", e => {
+  const b = e.target.closest(".clipcard"); if (b) e.dataTransfer.setData("text/plain", b.dataset.clip);
+});
+$("clipList").addEventListener("click", e => {
+  const b = e.target.closest(".clipcard"); if (!b) return;
+  if (pickFor) openPicker(pickFor, b.dataset.clip);
+  else $("busy").textContent = "Drag the clip onto a line, or press Choose clip on the line first.";
+});
+$("rows").addEventListener("dragover", e => {
+  const a = e.target.closest("article[data-n]"); if (!a) return;
+  e.preventDefault(); document.querySelectorAll("article.drop").forEach(x => x !== a && x.classList.remove("drop")); a.classList.add("drop");
+});
+$("rows").addEventListener("dragleave", e => { const a = e.target.closest("article"); if (a && !a.contains(e.relatedTarget)) a.classList.remove("drop"); });
+$("rows").addEventListener("drop", e => {
+  const a = e.target.closest("article[data-n]"); if (!a) return;
+  e.preventDefault(); a.classList.remove("drop");
+  const clip = e.dataTransfer.getData("text/plain"); if (clip) openPicker(row(a.dataset.n), clip);
+});
+async function openPicker(r, clip) {
+  pickFor = r; pickClip = clip; pickStart = null;
+  const m = await (await fetch(`/api/clip/${clip}/moments`)).json();
+  $("pickTitle").textContent = `Line ${r.n}: ${m.label || m.file}`;
+  $("moments").innerHTML = m.moments.map(x => `
+    <button class="moment" aria-pressed="false" data-start="${x.start}">
+      <img loading="lazy" src="/thumb/${clip}?t=${Math.min(x.end - 0.2, x.start + 1)}" alt="">
+      <span><span class="small">${clock(x.start)}–${clock(x.end)}</span><br>${esc(x.text)}</span>
+    </button>`).join("");
+  $("pickConfirm").textContent = "Pick a moment.";
+  $("pickReplace").disabled = true;
+  $("pick").dataset.file = m.file;
+  $("pick").showModal();
+}
+$("moments").addEventListener("click", e => {
+  const b = e.target.closest(".moment"); if (!b) return;
+  $("moments").querySelectorAll(".moment").forEach(x => x.setAttribute("aria-pressed", x === b));
+  pickStart = +b.dataset.start;
+  const now = pickFor.status === "film" || pickFor.status === "graphic" ? "a placeholder" :
+              pickFor.status === "maybe" ? "a placeholder (with a maybe)" : `“${pickFor.used}”`;
+  $("pickConfirm").textContent = `Line ${pickFor.n} uses ${now}. Replace it with ${$("pick").dataset.file} at ${clock(pickStart)}? It stays until you undo it.`;
+  $("pickReplace").disabled = false;
+});
+$("pickClose").onclick = () => $("pick").close();
+$("pickReplace").onclick = async () => {
+  const r = pickFor;
+  if (r.status === "graphic") rewrite(r.raw, {type: "Shot"});   // a card line becomes footage
+  const key = r.status === "graphic" ? (await keyAfterRewrite(r)) : r.key;
+  await post("/api/script/choose", {key, clip: pickClip, start: pickStart});
+  $("pick").close(); $("drawer").hidden = true; pickFor = null;
+  match();
+};
+function keyAfterRewrite(r) {   // the line's text changed (tag removed), so its key did too
+  const p = split(r.raw); p.tags = p.tags.filter(t => !["GRAPHIC", "PHOTO", "OTHER"].includes(t));
+  return join(p).split(/\s+/).join(" ");
+}
+
+// ---- previewing one line ----
+function openAlts(r, from) {
+  document.querySelectorAll(".altstrip").forEach(x => x.remove());
+  const card = from.closest("article"), strip = document.createElement("div");
+  strip.className = "altstrip";
+  const cb = card.getBoundingClientRect(), fb = from.getBoundingClientRect();
+  strip.style.transformOrigin = `${fb.left - cb.left}px ${fb.top - cb.top + fb.height / 2}px`;
+  strip.innerHTML = r.alts.map((a, i) => `<div class="alt">
+      <button class="pic" data-act="altplay" data-n="${r.n}" data-i="${i}" aria-label="Play ${esc(a.file)} at ${clock(a.start)}"><img src="/thumb/${a.clip}?t=${a.start}&w=320" alt=""><span class="play" aria-hidden="true">▶</span></button>
+      <div class="txt" title="${esc(a.text)}">${esc(a.text)}</div>
+      <div class="small">${esc(a.file)} @ ${clock(a.start)}${a.verdict ? `<span class="adv" style="display:inline"> · ${a.verdict === "yes" ? "Gemini: yes" : "partly"}</span>` : ""}</div>
+      <button class="use" data-act="altuse" data-n="${r.n}" data-i="${i}">Use this</button>
+    </div>`).join("") + `<button class="close" data-act="altclose" data-n="${r.n}" aria-label="Close">✕</button>`;
+  card.appendChild(strip);
+  strip.querySelector("button").focus();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".altstrip").forEach(x => x.remove()); });
+document.addEventListener("click", e => { if (!e.target.closest(".altstrip, .stack")) document.querySelectorAll(".altstrip").forEach(x => x.remove()); });
+function previewClip(title, clip, a, b, text) {
+  const v = $("video");
+  $("vidTitle").textContent = title;
+  $("vidBar").hidden = true;
+  $("vid").showModal();
+  v.src = `/media/${clip}/proxy.mp4#t=${a.toFixed(1)},${b.toFixed(1)}`;
+  v.hidden = false; v.play().catch(() => {});
+  $("vidText").textContent = text;
+}
+async function previewLine(r) {
+  if (r.status === "removed") { $("busy").textContent = "This line was removed. Undo in the Editor to restore it."; return; }
+  const v = $("video");
+  $("vidTitle").textContent = `Line ${r.n}: ${r.shot}`;
+  v.hidden = true; v.removeAttribute("src"); $("vidBar").hidden = true; $("vidText").textContent = "";
+  $("vid").showModal();
+  if (r.thumb && r.pieces === 1 && (r.style === "shot" || r.style === "talk")) {   // instant: the clip itself
+    const a = r.thumb.t, b = a + r.on_screen;
+    v.src = `/media/${r.thumb.clip}/proxy.mp4#t=${a.toFixed(1)},${b.toFixed(1)}`;
+    v.hidden = false; v.play().catch(() => {});
+    $("vidText").textContent = r.used;
+    return;
+  }
+  const res = await post("/api/script/preview", {text: matchedText || $("text").value, n: r.n});
+  if (!res.ok) { $("vidText").textContent = (await res.json()).detail || "Couldn't make a preview"; return; }
+  const follow = async () => {
+    const j = await (await fetch("/api/job")).json();
+    if (j.running) { progress("vidBar", "vidText", j); setTimeout(follow, 600); return; }
+    $("vidBar").hidden = true;
+    if (j.result && j.result.kind === "preview") {
+      v.src = j.result.url; v.hidden = false; v.play().catch(() => {});
+      $("vidText").textContent = r.thumb ? r.used : "Placeholder card";
+    } else $("vidText").textContent = j.lines.slice(-1)[0] || "Preview stopped.";
+  };
+  follow();
+}
+$("vidClose").onclick = () => $("vid").close();
+$("vid").addEventListener("close", () => { const v = $("video"); v.pause(); v.removeAttribute("src"); v.load(); });
+$("rows").addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches || !d.matches("details.chapter")) return;
+  d.open ? collapsed.delete(d.dataset.chap) : collapsed.add(d.dataset.chap);
+}, true);
+
+// ---- making the cut ----
+async function make(render) {
+  if (draftRows.size) { alert("Apply or discard pending line changes before exporting."); return; }
+  const r = await post("/api/script/make", {text: $("text").value, render, name: $("name").value});
+  if (!r.ok) { alert((await r.json()).detail || "Couldn't start"); return; }
+  $("makeProg").hidden = false; poll();
+}
+async function poll() {
+  const j = await (await fetch("/api/job")).json();
+  const log = $("jobLog");
+  log.textContent = j.lines.join("\n");
+  log.scrollTop = log.scrollHeight;
+  progress("makeBar", "makeText", j);
+  const pct = j.running && j.progress && j.progress.total > 0 ? ` ${Math.round(100 * j.progress.done / j.progress.total)}%` : "";
+  $("exportBtn").firstChild.textContent = j.running && j.title === "Making the cut" ? `Exporting…${pct} ` : "Export ";
+  if (!j.running && j.result && j.result.kind === "make")
+    $("makeText").textContent = j.result.mp4 ? "Done: MP4 and .otio are in the exports folder." : "Done: the .otio is in the exports folder.";
+  $("makeBtn").disabled = $("otioBtn").disabled = $("matchBtn").disabled = j.running;
+  if (j.running) setTimeout(poll, 1000);
+}
+function setAdv(on) {
+  document.body.classList.toggle("advanced", on); $("advToggle").checked = on;
+  try { localStorage.setItem("ft-advanced", on ? "1" : ""); } catch (e) {}
+}
+$("advToggle").onchange = () => setAdv($("advToggle").checked);
+try { setAdv(localStorage.getItem("ft-advanced") === "1"); } catch (e) {}
+function menu(open) {
+  $("makeBox").hidden = !open; $("exportBtn").setAttribute("aria-expanded", open);
+  if (open) $("name").focus();
+}
+$("exportBtn").onclick = e => { e.stopPropagation(); menu($("makeBox").hidden); };
+document.addEventListener("click", e => { if (!e.target.closest(".exportWrap")) menu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("makeBox").hidden) menu(false); });
+$("makeBtn").onclick = () => make(true);
+$("otioBtn").onclick = () => make(false);
+$("folderBtn").onclick = () => post("/api/open-exports");
+$("matchBtn").onclick = match;
+$("aiBtn").onclick = e => { e.stopPropagation(); const m = $("aiMenu"); m.hidden = !m.hidden; $("aiBtn").setAttribute("aria-expanded", !m.hidden); };
+document.addEventListener("click", e => { if (!e.target.closest("#aiMenu, #aiBtn")) { $("aiMenu").hidden = true; $("aiBtn").setAttribute("aria-expanded", false); } });
+$("aiMenu").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ai]"); if (!b) return;
+  const mode = b.dataset.ai;
+  if ((mode === "pick" || mode === "edit") && $("text").value.trim().split("\n").filter(l => l.trim()).length < 2) {
+    $("busy").textContent = "Paste your script into the box first."; return;
+  }
+  $("busy").textContent = "Getting it ready…";
+  const t = await (await post("/api/ai-help", {mode, text: $("text").value})).text();
+  const what = {generate: "Paste it into any AI, add your notes or voiceover at the bottom, then paste the script it writes back into this box.",
+                pick: "Paste it into any AI, then paste the script it sends back into this box.",
+                edit: "Paste it into any AI, then paste the script it sends back into this box.",
+                convert: "Paste it into any AI, then your script, then paste what it sends back into this box."}[mode];
+  try { await navigator.clipboard.writeText(t); $("busy").textContent = `Copied (${Math.round(t.length / 1000)}k characters). ${what}`; }
+  catch { $("busy").textContent = "Couldn't copy here. Try again, or use the command line: ft script --instructions"; }
+  $("aiMenu").hidden = true;
+});
+$("openBtn").onclick = () => $("file").click();
+$("file").onchange = async () => { const f = $("file").files[0]; if (f) { $("text").value = await f.text(); $("name").value = f.name.replace(/\.[^.]+$/, ""); } };
+(async () => {
+  const s = await (await fetch("/api/status")).json();
+  $("meta").textContent = `${s.title || s.project} · Gemini spend ${s.spent} of ${s.budget}`;
+  $("text").value = (await (await fetch("/api/script")).json()).text;
+  const last = await (await fetch("/api/script/last")).json();
+  if (last && last.result && last.result.rows) {      // the saved cut list: no need to match again
+    plan = last.result; matchedText = last.text; draw();
+    if (last.text.trim() !== $("text").value.trim())
+      $("busy").textContent = "The script has changed since this cut list was made: press Match footage to update it.";
+  }
+  const j = await (await fetch("/api/job")).json();
+  if (j.running && j.title === "Making the cut") { $("exportBtn").disabled = false; $("makeProg").hidden = false; poll(); }
+  if (j.running && j.title === "Matching footage") { busy = true; $("matchBtn").disabled = true; followMatch(); }
+})();
+</script>
+<script src="/shell.js?v=3"></script>
+</body>
+</html>

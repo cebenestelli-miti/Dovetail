@@ -1,0 +1,8 @@
+numpy
+opencv-python-headless
+pillow
+requests
+google-genai
+fastapi
+uvicorn
+opentimelineio

@@ -1,0 +1,41 @@
+/* Shared by Library and Script: the sidebar on the left and the Settings panel. */
+body { display: flex; min-height: 100vh; }
+body > main { flex: 1 1 auto; min-width: 0; }
+nav.side { position: sticky; top: 0; height: 100vh; box-sizing: border-box; width: 208px; flex: none;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 18px 12px 14px;
+  background: var(--card); border-right: 1px solid var(--line); border-bottom: 0; }
+nav.side .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; padding: 0 10px 14px; }
+nav.side .brand-icon { width: 32px; height: 32px; object-fit: contain; flex: none; }
+nav.side .tabs { display: flex; flex-direction: column; gap: 2px; }
+nav.side a, nav.side .gear { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px;
+  color: var(--ink2); text-decoration: none; font: inherit; font-size: 14px; }
+nav.side a:hover, nav.side .gear:hover { background: var(--bg); }
+nav.side a.on { background: var(--blueBg); color: var(--blueInk); font-weight: 600; }
+nav.side svg { width: 18px; height: 18px; flex: none; }
+nav.side .grow { flex: 1; }
+nav.side .meta { margin: 0; padding: 0 10px 6px; font-size: 12px; color: var(--mute); line-height: 1.4; }
+nav.side .gear { border: 0; background: none; cursor: pointer; min-height: 0; width: 100%; text-align: left; }
+#settings { width: min(640px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--line); border-radius: 14px; }
+#settings::backdrop { background: rgba(24,24,27,.35); }
+#settings header { position: sticky; top: 0; background: var(--card); display: flex; align-items: center;
+  justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); z-index: 1; }
+#settings header strong { font-size: 16px; }
+#settings .body { padding: 6px 18px 18px; }
+#settings h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); margin: 18px 0 6px; }
+#settings .set { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+#settings .set .lab { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#settings .set .help { font-size: 12px; color: var(--mute); }
+#settings .set input[type=number], #settings .set select { font: inherit; font-size: 14px; padding: 6px 8px; min-height: 36px;
+  border: 1px solid var(--line2); border-radius: 8px; background: var(--card); max-width: 220px; }
+#settings .set input[type=number] { width: 90px; }
+#settings .saved { font-size: 12px; color: #15803D; min-height: 16px; }
+/* iPhone-style switch */
+.switch { position: relative; flex: none; width: 51px; height: 31px; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: #D4D4D8; transition: background .2s; }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .2s; }
+.switch input:checked + span { background: #34C759; }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 760px) { nav.side { width: 64px; padding: 14px 8px; } nav.side .brand { justify-content: center; padding: 0 0 12px; } nav.side .brand span, nav.side .meta, nav.side .lbl { display: none; } }
