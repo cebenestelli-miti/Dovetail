@@ -8,8 +8,10 @@
 
 ## What it does
 
-- Describes clips with Gemini, including timestamps.
-- Matches footage to your script, or helps you write one.
+- Indexes video and audio, with AI descriptions and optional automatic library renaming.
+- Creates a rough cut from your own script or one generated from your footage.
+- Includes presets for montages, tool-hit cuts and timelapses using visual and audio cues.
+- Lets you refine the cut in a timeline editor.
 - Exports an MP4 and editable OTIO timeline for Kdenlive, DaVinci Resolve, FilmCraft and other compatible editors.
 
 ## Who it's for
