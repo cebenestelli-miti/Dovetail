@@ -52,9 +52,29 @@ def installed() -> bool:
     return ok
 
 
+def catalogue(cfg: dict) -> list[dict]:
+    """The models the Full installer fetches; no heavyweight imports."""
+    from .match import TEXT_MODEL
+    from .hits import AST_MODEL
+    from .engine import redact
+    clip = cfg.get("clip", {})
+    return [
+        {"name": "Whisper (faster-whisper)", "model": redact(cfg.get("whisper", {}).get("model", "large-v3-turbo")),
+         "purpose": "Transcribes spoken words and their timestamps."},
+        {"name": "Sentence Transformers", "model": TEXT_MODEL,
+         "purpose": "Matches the script to footage descriptions by meaning."},
+        {"name": "Audio Spectrogram Transformer (AST)", "model": AST_MODEL,
+         "purpose": "Recognises and compares tool sounds and other audio cues."},
+        {"name": "OpenCLIP", "model": redact(f"{clip.get('model', 'ViT-L-14-quickgelu')} / {clip.get('pretrained', 'dfn2b')}"),
+         "purpose": "Compares pictures and supports visual pre-checks."},
+    ]
+
+
 def status() -> dict:
+    from .project import load_config
     here = importlib.util.find_spec("torch") is not None
-    return {"gpu": gpu(), "installed": installed(), "active": here, "size": SIZE_NOTE}
+    return {"gpu": gpu(), "installed": installed(), "active": here, "size": SIZE_NOTE,
+            "models": catalogue(load_config())}
 
 
 def install(job) -> dict:

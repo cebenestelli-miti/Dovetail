@@ -146,7 +146,7 @@
       const last = (j.lines || []).filter(l => l.trim()).slice(-1)[0] || "";
       help = `${esc(p ? p.stage : "Working")}${p && p.total ? ` (step ${p.done + 1} of ${p.total})` : ""}…<br><span style="opacity:.7">${esc(last.slice(0, 120))}</span>`;
     } else if (d.active) {
-      help = `Installed and in use${d.gpu ? ` on ${esc(d.gpu)}` : ""}.`;
+      help = `Installed and available in Full mode${d.gpu ? ` on ${esc(d.gpu)}` : ""}.`;
     } else if (d.installed) {
       help = "Downloaded. Close Dovetail and open it again, then set Mode to Full.";
     } else if (!d.gpu) {
@@ -157,7 +157,10 @@
         + (last ? `<br><span style="color:#B91C1C">${esc(last)}</span>` : "");
       btn = `<button id="modelsGo">Download</button>`;
     }
-    box.innerHTML = `<div class="lab"><span>Local AI models</span><span class="help">${help}</span></div>${btn}`;
+    const expanded = !!box.querySelector("details[open]");
+    const list = (d.models || []).map(m => `<div style="margin:8px 0"><strong>${esc(m.name)}</strong><br><span style="overflow-wrap:anywhere">${esc(m.model)}</span><br>${esc(m.purpose)}</div>`).join("");
+    const details = list ? `<details class="help" style="margin-top:6px" ${expanded ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Which models are included?</summary>${list}<div style="margin-top:8px">The download includes PyTorch and these four models. Full still uses Gemini for clip descriptions and can check matches with it. Local-only descriptions require separate Ollama/Qwen setup.</div></details>` : "";
+    box.innerHTML = `<div class="lab"><span>Local AI models</span><span class="help">${help}</span>${details}</div>${btn}`;
     const go = document.getElementById("modelsGo");
     if (go) go.onclick = async () => {
       go.disabled = true;

@@ -96,7 +96,16 @@ Don't share your API key or upload client footage.
 Open **Settings > AI on this computer**.
 
 - **Lite (Gemini only):** no Torch, Whisper, sentence-transformers, AST, CLIP or NVIDIA GPU needed. Gemini supplies transcripts and text embeddings; FFmpeg handles indexing and exporting.
-- **Full:** uses the local AI models for speech, sound and matching. Local-only projects use the on-computer workflow.
+- **Full:** uses local AI models for speech, sound and matching. Gemini still describes clips and can check matches, unless you enable local-only mode.
+
+### What's in the Full download?
+
+- **Whisper** (`large-v3-turbo`, via faster-whisper) — speech-to-text with timestamps.
+- **Sentence Transformers** (`all-mpnet-base-v2`) — matches script text to footage descriptions.
+- **Audio Spectrogram Transformer (AST)** (`MIT/ast-finetuned-audioset-10-10-0.4593`) — recognises and compares tool sounds.
+- **OpenCLIP** (`ViT-L-14-quickgelu`, DFN2B weights) — visual similarity and pre-checks.
+
+The download also includes PyTorch. These are the default models; the Whisper model can be changed in Settings. For local-only clip descriptions, Dovetail supports Qwen2.5-VL through Ollama, which is a separate setup and not part of this download.
 
 Both modes can rename newly processed clips. Existing indexes and transcripts are
 kept when switching modes; Lite uses separate pre-check, tool-sound and embedding caches.
