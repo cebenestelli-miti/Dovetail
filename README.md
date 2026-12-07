@@ -8,9 +8,9 @@
 
 ## What it does
 
-- Watches each clip with Google Gemini and notes what happens and when.
-- Matches your script to the right moments, or helps an AI write one from what you filmed.
-- Exports an MP4 and an editable OpenTimelineIO (.otio) timeline for Kdenlive, DaVinci Resolve, FilmCraft and other editors that support OTIO.
+- Describes clips with Gemini, including timestamps.
+- Matches footage to your script, or helps you write one.
+- Exports an MP4 and editable OTIO timeline for Kdenlive, DaVinci Resolve, FilmCraft and other compatible editors.
 
 ## Who it's for
 
