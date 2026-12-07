@@ -8,10 +8,12 @@
 
 ## What it does
 
-- Indexes video and audio, with AI descriptions and optional automatic library renaming.
+- Indexes and transcribes footage, making video and audio searchable.
+- Optionally renames whole footage libraries automatically, with custom filename formats.
 - Creates a rough cut from your own script or one generated from your footage.
 - Includes presets for montages, tool-hit cuts and timelapses using visual and audio cues.
-- Lets you refine the cut in a timeline editor.
+- Identifies missing shots and creates a pickup list, with placeholders for footage, photos and graphics.
+- Lets you swap, trim and delete clips in a timeline editor with undo and redo.
 - Exports an MP4 and editable OTIO timeline for Kdenlive, DaVinci Resolve, FilmCraft and other compatible editors.
 
 ## Who it's for
