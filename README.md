@@ -29,12 +29,18 @@ Ideas, bug reports and pull requests are welcome.
 
 ## Install
 
-1. Double-click **Install.bat**. It installs Python and FFmpeg if you don't have them,
+1. **Download:** go to [Releases](https://github.com/cebenestelli-miti/Dovetail/releases/latest),
+   download **Source code (zip)**, and extract it somewhere permanent, like
+   `Documents\Dovetail`. Not your Downloads folder, and not inside your footage folder.
+2. Double-click **Install.bat**. It installs Python and FFmpeg if you don't have them,
    sets up Dovetail (Lite) and puts a shortcut on your desktop. Safe to run again.
-2. Open Dovetail, paste your Gemini key in **Settings**, and click **Apply**.
+3. Open Dovetail, paste your Gemini key in **Settings**, and click **Apply**.
    The key is stored on this computer only.
-3. Optional, NVIDIA cards only: **Settings > Local AI models > Download** adds the
+4. Optional, NVIDIA cards only: **Settings > Local AI models > Download** adds the
    on-computer models (about 8 GB). Reopen the app, select Full mode and click **Apply**.
+
+**Updating:** download the new release and extract it over the old folder. Your projects and
+settings are kept (they aren't in the zip).
 
 ## Quick start
 
