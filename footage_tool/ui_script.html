@@ -14,6 +14,8 @@
   main { max-width: 1500px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
   .left { flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
   .right { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  /* Sticky panels create stacking contexts; raise the panel only while its menu is open. */
+  .left:has(#aiMenu:not([hidden])) { z-index: 60; }
   .mute { color: var(--mute); font-size: 13px; }
   .small { font-size: 12px; color: var(--mute); }
   button { font: inherit; font-size: 14px; padding: 10px 14px; min-height: 44px; border: 1px solid var(--line2); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
