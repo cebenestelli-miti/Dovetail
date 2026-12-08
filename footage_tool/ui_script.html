@@ -31,6 +31,7 @@
   .chap { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); margin: 8px 0 -4px; }
   article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
             display: grid; grid-template-columns: 160px minmax(0, 1fr) 360px; gap: 8px 14px; align-items: center; }
+  article.jump-target { outline: 2px solid var(--blue); outline-offset: 3px; scroll-margin: 24px; }
   .shot { position: relative; width: 160px; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: #27272A; }
   .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .shot .ph { position: absolute; inset: 0 0 22px 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #D4D4D8; font-size: 11px; line-height: 1.3; padding: 8px 36px 8px 10px; overflow: hidden; }
@@ -344,6 +345,24 @@ async function followMatch() {
 const LABEL = {yes: "Gemini: yes", chosen: "Chosen by you", maybe: "Maybe · partly fits", film: "To film", graphic: "Graphic / photo"};
 const collapsed = new Set();      // chapters folded away (kept across re-matching)
 let firstDraw = true;             // on opening, every chapter starts folded
+function openScriptLine() {
+  const line = new URLSearchParams(location.search).get("line");
+  if (!line) return;
+  const target = [...$("rows").querySelectorAll("article[data-n]")].find(el => el.dataset.n === line);
+  if (!target) { $("busy").textContent = "That shot is no longer in the saved cut list."; return; }
+  const chapter = target.closest("details.chapter");
+  if (chapter) {
+    collapsed.delete(chapter.dataset.chap);
+    chapter.open = true;
+  }
+  target.classList.add("jump-target");
+  target.tabIndex = -1;
+  requestAnimationFrame(() => {
+    target.scrollIntoView({block: "center", inline: "nearest"});
+    target.focus({preventScroll: true});
+  });
+}
+
 function rowHtml(r) {
     const p = split(draftRows.get(r.n) || r.raw), filler = r.tags && r.tags.includes("FILLER");
     const img = r.thumb ? `<img loading="lazy" src="/thumb/${r.thumb.clip}?t=${r.thumb.t}" alt="">` :
@@ -713,7 +732,7 @@ $("file").onchange = async () => { const f = $("file").files[0]; if (f) { $("tex
   $("text").value = (await (await fetch("/api/script")).json()).text;
   const last = await (await fetch("/api/script/last")).json();
   if (last && last.result && last.result.rows) {      // the saved cut list: no need to match again
-    plan = last.result; matchedText = last.text; draw();
+    plan = last.result; matchedText = last.text; draw(); openScriptLine();
     if (last.text.trim() !== $("text").value.trim())
       $("busy").textContent = "The script has changed since this cut list was made: press Match footage to update it.";
   }

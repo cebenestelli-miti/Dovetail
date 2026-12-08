@@ -273,7 +273,7 @@ function inspect() {
     await post("/api/script/choose", r.spans && r.spans.length ? {key: r.key, wrong: r.spans} : {key: r.key, wider: true});
     rematch();
   };
-  $("scriptBtn").onclick = () => location.href = "/script";
+  $("scriptBtn").onclick = () => location.href = "/script?line=" + encodeURIComponent(r.n);
   $("insp").querySelectorAll(".pic").forEach(b => b.onclick = () => { const a = r.alts[+b.dataset.i]; loadSource({clip: a.clip, file: a.file, start: a.start, end: null, text: a.text}); });
   $("insp").querySelectorAll("[data-use]").forEach(b => b.onclick = async () => {
     const a = r.alts[+b.dataset.use];
