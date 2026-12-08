@@ -44,15 +44,16 @@ A shot line can start with any of these, in this order, all optional:
   OTHER          not filmed in this project: footage from somewhere else (placeholder)
   30s            a length in seconds, e.g. MONTAGE 30s:
 
-  Examples:
-    [02:18] Packing the ute.
-    VO: With the flutes and end caps ready, it was time to pack the ute.
-    SOUND: The tractor starting and driving out.
-    TALK: Selfie explaining how the cattle broke the water fitting.
-    MONTAGE SOUND 30s: Cutting the flutes, with close-ups.
-    TOOLCUTS 10s: Drilling the holes in the mould.
-    (suggested) Wide of the farm as we arrive.
-    GRAPHIC: CAD of the full column.
+  Fictional format examples only (not your script or available footage). Do not
+  copy these shots into your answer:
+    [02:18] Setting up the camera.
+    VO: Everything was ready for the next step.
+    SOUND: The door opening.
+    TALK: Explaining what happens next.
+    MONTAGE SOUND 30s: Preparing the materials, with close-ups.
+    TOOLCUTS 10s: Drilling holes in a panel.
+    (suggested) Wide shot of the location.
+    GRAPHIC: Diagram of the layout.
 
 A line with no tag is an ordinary shot. Shots with voiceover have their own sound turned
 down under it; use SOUND to keep it up.
@@ -60,8 +61,8 @@ down under it; use SOUND to keep it up.
 IF YOU ARE WRITING A NEW SCRIPT: write each shot as what the camera shows (who, doing what,
 with what), not what it means. Give each voiceover line its own shot line above it. When a
 step shows more than one thing, give each its own line: the first as a normal shot line,
-the rest starting with + (for example "Collecting the 300 mm pipe." then "+ Cutting it in
-half.").
+the rest starting with + (for example "Setting up the equipment." then "+ Checking the
+settings.").
 
 IF YOU ARE CONVERTING A SCRIPT OR SHOT LIST SOMEONE ALREADY WROTE:
 - Do not change, add, remove, reorder, shorten or improve ANY of their words. Copy every

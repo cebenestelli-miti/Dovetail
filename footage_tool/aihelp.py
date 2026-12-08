@@ -45,7 +45,9 @@ def footage_list(pr: Project) -> str:
 
 
 GENERATE = """You are writing a video script for an automatic editing tool, from footage that has
-already been filmed and logged. Below are: the script format, then the FOOTAGE LIST (every clip
+already been filmed and logged. No existing script is included. The script format contains
+fictional examples to explain the syntax only; never copy them into your script. Below are:
+the script format, then the FOOTAGE LIST (every clip
 in filming order with what happens when, and anything said), then the person's shot list,
 idea and any voiceover.
 
